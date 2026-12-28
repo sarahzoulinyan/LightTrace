@@ -56,5 +56,5 @@ def parse_coordinate_lines(lines: Iterable[str]) -> list[tuple[float, float]]:
 def load_coordinates(path: str | Path) -> list[tuple[float, float]]:
     """Load and parse a UTF-8 coordinate boundary file."""
 
-    with Path(path).open(encoding="utf-8") as coordinate_file:
+    with Path(path).open(encoding="utf-8-sig") as coordinate_file:
         return parse_coordinate_lines(coordinate_file)

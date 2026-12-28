@@ -36,6 +36,12 @@ class ParseCoordinateLinesTests(unittest.TestCase):
 
 
 class LoadCoordinatesTests(unittest.TestCase):
+    def test_accepts_utf8_bom_from_spreadsheet_exports(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "boundary.txt")
+            path.write_text("29.5, -82.0\n", encoding="utf-8-sig")
+            self.assertEqual(load_coordinates(path), [(29.5, -82.0)])
+
     def test_loads_utf8_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory, "boundary.txt")
