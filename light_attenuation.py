@@ -50,11 +50,11 @@ class LightAttenuationApp:
     def create_sliders(self):
         # Adjust the position of the first slider
         self.ax1_value = self.fig.add_axes([0.3, 0.35, 0.4, 0.03])
-        self.s_time = Slider(self.ax1_value, 'C1 (wavelength-based)', 0, 10.0, valinit=0.65)   # 4.0
+        self.s_time = Slider(self.ax1_value, 'C1 (wavelength-based)', 0, 10.0, valinit=self.C1)
         
         # Adjust the position of the second slider
         self.ax2_value = self.fig.add_axes([0.3, 0.3, 0.4, 0.03])
-        self.s_time2 = Slider(self.ax2_value, 'C2 (wavelength-based)', 0, 10.0, valinit=0.03)  # 4.0
+        self.s_time2 = Slider(self.ax2_value, 'C2 (wavelength-based)', 0, 10.0, valinit=self.C2)
         
         self.s_time.on_changed(self.update)
         self.s_time2.on_changed(self.update)
