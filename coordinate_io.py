@@ -18,6 +18,10 @@ def parse_coordinate_lines(lines: Iterable[str]) -> list[tuple[float, float]]:
             continue
 
         value = line.removesuffix(",").strip()
+        if value.startswith("(") != value.endswith(")"):
+            raise ValueError(
+                f"Invalid coordinate on line {line_number}: unmatched parenthesis"
+            )
         value = value.removeprefix("(").removesuffix(")")
         parts = [part.strip() for part in value.split(",")]
         if len(parts) != 2:

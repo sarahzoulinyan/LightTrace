@@ -30,6 +30,12 @@ class ParseCoordinateLinesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "longitude out of range"):
             parse_coordinate_lines(["(0, -181)\n"])
 
+    def test_reports_unmatched_parenthesis_on_physical_line(self):
+        for record in ("(29, -82", "29, -82),"):
+            with self.subTest(record=record):
+                with self.assertRaisesRegex(ValueError, "line 3.*parenthesis"):
+                    parse_coordinate_lines(["# boundary", "", record])
+
     def test_rejects_empty_input(self):
         with self.assertRaisesRegex(ValueError, "no coordinate records"):
             parse_coordinate_lines(["\n", "# comment\n"])
