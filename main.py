@@ -681,32 +681,9 @@ class App():
             self.marker_list2.pop(min_index)
             self.profile.pop(min_index)
 
-            data = {
-                "coor_point2": self.coor_point2,
-                "sqm_value2": self.sqm_value2,
-                "C1": self.C1,
-                "C2": self.C2,
-                "profile": self.profile
-                # "marker_list2": self.marker_list2
-            }
-
-            fieldnames = ['Latitude', 'Longitude', 'sqm_value2', 'C1', 'C2', 'profile']
-            if len(self.coor_point) == 0:
-                with open('maps_files/street_map_last_save.csv', 'w', newline='') as f:
-                    writer = csv.writer(f)
-                    
-                    writer.writerow(fieldnames)
-                    
-                    for i in range(len(data['coor_point2'])):
-                        row = [
-                            data['coor_point2'][i][0],  # Latitude
-                            data['coor_point2'][i][1],  # Longitude
-                            data['sqm_value2'][i],      # sqm_value2
-                            data['C1'][i],              # C1
-                            data['C2'][i],              # C2
-                            data['profile'][i]          # profile
-                        ]
-                        writer.writerow(row)
+            if not self.coor_point:
+                save_sources("maps_files/street_map_last_save.csv", self.coor_point2,
+                             self.sqm_value2, self.C1, self.C2, self.profile)
                 return
 
 
@@ -717,32 +694,9 @@ class App():
         self.C2.append(c2)
         self.marker_list2.append(self.map_widget.set_marker(coords[0], coords[1], text=str(len(self.coor_point2) - 1) + str(L_profile)))
         self.profile.append(L_profile)
-        data = {
-            "coor_point2": self.coor_point2,
-            "sqm_value2": self.sqm_value2,
-            "C1": self.C1,
-            "C2": self.C2,
-            "profile": self.profile
-            # "marker_list2": self.marker_list2
-        }
-
-        fieldnames = ['Latitude', 'Longitude', 'sqm_value2', 'C1', 'C2', 'profile']
-        if len(self.coor_point) == 0:
-            with open('maps_files/street_map_last_save.csv', 'w', newline='') as f:
-                writer = csv.writer(f)
-                
-                writer.writerow(fieldnames)
-                
-                for i in range(len(data['coor_point2'])):
-                    row = [
-                        data['coor_point2'][i][0],  # Latitude
-                        data['coor_point2'][i][1],  # Longitude
-                        data['sqm_value2'][i],      # sqm_value2
-                        data['C1'][i],              # C1
-                        data['C2'][i],              # C2
-                        data['profile'][i]          # profile
-                    ]
-                    writer.writerow(row)
+        if not self.coor_point:
+            save_sources("maps_files/street_map_last_save.csv", self.coor_point2,
+                         self.sqm_value2, self.C1, self.C2, self.profile)
 
 
 
@@ -827,32 +781,9 @@ class App():
                 self.C2 = self.C2[:-1]
                 self.profile = self.profile[:-1]
 
-            data = {
-                "coor_point2": self.coor_point2,
-                "sqm_value2": self.sqm_value2,
-                "C1": self.C1,
-                "C2": self.C2,
-                "profile": self.profile
-                # "marker_list2": self.marker_list2
-            }
-
-            fieldnames = ['Latitude', 'Longitude', 'sqm_value2', 'C1', 'C2', 'profile']
-            if len(self.coor_point) == 0:
-                with open('maps_files/street_map_last_save.csv', 'w', newline='') as f:
-                    writer = csv.writer(f)
-                    
-                    writer.writerow(fieldnames)
-                    
-                    for i in range(len(data['coor_point2'])):
-                        row = [
-                            data['coor_point2'][i][0],  # Latitude
-                            data['coor_point2'][i][1],  # Longitude
-                            data['sqm_value2'][i],      # sqm_value2
-                            data['C1'][i],              # C1
-                            data['C2'][i],              # C2
-                            data['profile'][i]          # profile
-                        ]
-                        writer.writerow(row)
+            if not self.coor_point:
+                save_sources("maps_files/street_map_last_save.csv", self.coor_point2,
+                             self.sqm_value2, self.C1, self.C2, self.profile)
         except Exception as e:
             print("An error occurred while deleting the last marker:", e)
         print(self.coor_point)
