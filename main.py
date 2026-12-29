@@ -472,8 +472,11 @@ class App():
     def add_marker_event(self, coords):
         print("Add marker:", coords)   
         self.log("Add marker:" + str(coords))
+        value = simpledialog.askfloat("Input", "Enter an SQM value:", parent=self.win)
+        if value is None:
+            return
         self.coor_point.append(coords)
-        self.open_input_dialog()
+        self.sqm_value.append(value)
         self.marker_list.append(self.map_widget.set_marker(coords[0], coords[1], text=str(len(self.coor_point))))
         print(self.coor_point)
         print(self.sqm_value)
@@ -792,19 +795,6 @@ class App():
         print(self.sqm_value2)
         print(self.C1)
         print(self.C2)
-
-    def open_input_dialog(self):
-        value = simpledialog.askstring("Input", "Enter a value:")
-        self.sqm_value.append(value)
-        if value is not None:
-            print("Entered value:", value)
-        else:
-            print("No value entered.")
-            last_marker = self.marker_list[-1]  
-            last_marker.delete()  
-            self.marker_list.pop()  
-            self.coor_point = self.coor_point[:-1]
-            self.sqm_value = self.sqm_value[:-1]
 
     def start(self):
         self.win.mainloop()
