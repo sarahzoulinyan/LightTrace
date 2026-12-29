@@ -24,7 +24,7 @@ from tkhtmlview import HTMLLabel
 import json
 import random
 from coordinate_io import load_coordinates
-from light_sources import save_sources
+from light_sources import save_sources, sqm_color
 
 
 class App():
@@ -210,9 +210,7 @@ class App():
         self.canvas = tk.Canvas(canvas_frame, width=150, height=200 , bg="gray")
         self.canvas.pack()
         SQM = 16
-        Red = 255 - int(((SQM - 16) / (22 - 16)) * 155)
-        hex_value = format(Red, 'x').zfill(2)
-        color_rgb = "#" + hex_value + "0000"
+        color_rgb = sqm_color(SQM)
         self.draw_circle(self.canvas, 75, 75, 50, color_rgb)
         self.canvas.create_text(75, 150, text="LPM Indicator", fill="black", font=("Helvetica", 12, "bold"))
 
@@ -615,9 +613,7 @@ class App():
         self.log("Estimated value: " + str(value))
 
         SQM = value
-        Red = 255 - int((  (SQM-16) / (22-16) )*155)
-        hex_value = format(Red, 'x')
-        color_rgb = "#"+ str(hex_value) + "0000"
+        color_rgb = sqm_color(SQM)
         print(color_rgb)
         # color_rgb = "#800000"
         self.draw_circle(self.canvas, 75, 75, 50, color_rgb)

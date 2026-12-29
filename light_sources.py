@@ -5,6 +5,13 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+def sqm_color(value):
+    """Keep the preview within the display palette for out-of-range readings."""
+    bounded = min(22, max(16, value))
+    red = 255 - int((bounded - 16) / 6 * 155)
+    return f"#{red:02x}0000"
+
+
 def save_sources(path, coordinates, values, c1, c2, profiles):
     rows = zip(coordinates, values, c1, c2, profiles, strict=True)
     path = Path(path)

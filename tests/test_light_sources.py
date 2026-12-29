@@ -3,7 +3,14 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from light_sources import save_sources
+from light_sources import save_sources, sqm_color
+
+
+class PreviewTests(unittest.TestCase):
+    def test_color_stays_within_palette(self):
+        self.assertEqual(sqm_color(12), "#ff0000")
+        self.assertEqual(sqm_color(19), "#b20000")
+        self.assertEqual(sqm_color(26), "#640000")
 
 
 class LightSourceTests(unittest.TestCase):
