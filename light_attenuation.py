@@ -1,4 +1,5 @@
 import numpy as np
+from tkinter import messagebox
 import matplotlib
 import tkinter as Tk
 import matplotlib.pyplot as plt
@@ -94,7 +95,14 @@ class LightAttenuationApp:
         button_update.pack()
         
     def update_SQM(self):
-        self.SQM_val = float(self.entry_SQM.get())
+        try:
+            value = float(self.entry_SQM.get())
+        except ValueError:
+            value = None
+        if value is None or not np.isfinite(value):
+            messagebox.showerror("Invalid SQM", "Enter a finite number.", parent=self.entry_SQM)
+            return
+        self.SQM_val = value
         self.update(None)
         
     def close_window(self):

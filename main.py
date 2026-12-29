@@ -458,6 +458,9 @@ class App():
         value = simpledialog.askfloat("Input", "Enter an SQM value:", parent=self.win)
         if value is None:
             return
+        if not np.isfinite(value):
+            self.log("Enter a finite SQM value.")
+            return
         self.coor_point.append(coords)
         self.sqm_value.append(value)
         self.marker_list.append(self.map_widget.set_marker(coords[0], coords[1], text=str(len(self.coor_point))))
