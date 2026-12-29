@@ -222,6 +222,9 @@ class App():
 
 
     def on_render_button_click(self):
+        if not self.coor_point and not self.coor_point2:
+            self.log("Add a light source with attenuation before rendering.")
+            return
         if len(self.coor_point) == 0:
             selected_county = self.box.get()
             selected_county_val = 0
@@ -237,12 +240,6 @@ class App():
             elif selected_county == 'PI_Case':
                 selected_county_val = 4
                 self.light_field_plot(4)
-            elif selected_county == 'County 1':
-                selected_county_val = 11
-            elif selected_county == 'County 2':
-                selected_county_val = 12
-            elif selected_county == 'County 3':
-                selected_county_val = 13
             else:
                 self.log("Select county before rendering!")
                 return
