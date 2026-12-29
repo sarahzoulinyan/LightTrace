@@ -113,7 +113,7 @@ class App():
         self.map_widget.set_tile_server("https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga", max_zoom=22)
         self.map_widget.set_address("Florida", marker=False)
         try:
-            with open('maps_files/street_map_last_save.csv', 'r') as f:
+            with open('maps_files/street_map_last_save.csv', 'r', encoding="utf-8-sig", newline="") as f:
                 reader = csv.DictReader(f)
                 
                 # Initialize lists to store data
@@ -126,7 +126,7 @@ class App():
                 # Read data from CSV and store in lists
                 for row in reader:
                     coor_point2.append((float(row['Latitude']), float(row['Longitude'])))
-                    sqm_value2.append(int(row['sqm_value2']))
+                    sqm_value2.append(float(row['sqm_value2']))
                     C1.append(float(row['C1']))
                     C2.append(float(row['C2']))
                     profile.append(row['profile'])
