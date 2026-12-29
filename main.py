@@ -684,7 +684,7 @@ class App():
             if not self.coor_point:
                 save_sources("maps_files/street_map_last_save.csv", self.coor_point2,
                              self.sqm_value2, self.C1, self.C2, self.profile)
-                return
+            return
 
 
 
