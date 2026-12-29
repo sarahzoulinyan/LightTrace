@@ -7,6 +7,15 @@ from light_sources import save_sources
 
 
 class LightSourceTests(unittest.TestCase):
+    def test_failed_save_keeps_previous_session(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "sources.csv")
+            path.write_text("previous session")
+            with self.assertRaises(ValueError):
+                save_sources(path, [(29, -82)], [16], [0.03], [0.1], [])
+            self.assertEqual(path.read_text(), "previous session")
+            self.assertEqual(list(Path(folder).iterdir()), [path])
+
     def test_custom_source_preserves_existing_profiles_when_saved(self):
         profiles = ["profile_2", "original"]
         with tempfile.TemporaryDirectory() as folder:
