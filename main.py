@@ -839,8 +839,10 @@ class App():
         return zstar
 
     def shepard_interpolation(self, x, y, z, x_target, y_target, power=2):
-        distances = np.sqrt((x - x_target)**2 + (y - y_target)**2)
-        distances[distances == 0] = 1e-10
+        distances = np.hypot(np.asarray(x) - x_target, np.asarray(y) - y_target)
+        matching = distances == 0
+        if np.any(matching):
+            return np.mean(np.asarray(z)[matching])
         weights = 1 / distances**power
         weights /= np.sum(weights)
         z_target = np.sum(weights * z)
