@@ -330,31 +330,19 @@ class App():
                                             np.linspace(min_lon - ratio*lon_len, max_lon + ratio*lon_len, grid_resolution))
             grid_lat_flat, grid_lon_flat = grid_lat.flatten(), grid_lon.flatten()
             print("size: " + str(grid_lat_flat.shape))
+            # Project each source once per render, not once per grid cell.
+            sources = np.array([utm.from_latlon(*point)[:2] for point in self.coor_point2])
+            source_values = np.asarray(self.sqm_value2, dtype=float)
+            c1 = np.asarray(self.C1)
+            c2 = np.asarray(self.C2)
             self.progress_var.set(0)
             self.progress_bar.start() 
             step = 1
             value_vec = []
             for lat_row, lon_row in zip(grid_lat, grid_lon):
                 for lat, lon in zip(lat_row, lon_row):
-                    target_coor = [lat, lon]
-                    # Convert lan/lon to UTM
-                    x_array = []
-                    y_array = []
-                    for (lat, lon) in self.coor_point2:
-                        u = utm.from_latlon(lat, lon)
-                        x_array.append(u[0])
-                        y_array.append(u[1])
-                    u = utm.from_latlon(target_coor[0], target_coor[1])
-                    xi = u[0]
-                    yi = u[1]
-                    numeric_list = [float(x) for x in self.sqm_value2]
-                    if len(numeric_list) < 1:
-                        print("Number of points isn't enough.")
-                        self.log("Number of points isn't enough.")
-                        return
-                    
-                    distances = np.sqrt((np.array(x_array) - xi)**2 + (np.array(y_array) - yi)**2)
-                    distances = distances   #1000 (km)
+                    xi, yi = utm.from_latlon(lat, lon)[:2]
+                    distances = np.hypot(sources[:, 0] - xi, sources[:, 1] - yi)
                     self.progress_var.set(step*100/(grid_resolution*grid_resolution))
                     step = step + 1
                     self.win.update_idletasks() 
@@ -367,9 +355,9 @@ class App():
                         continue
                     
                     filtered_distances = distances[mask]
-                    filtered_sqm_values = np.array(self.sqm_value2)[mask]
-                    filtered_C1 = np.array(self.C1)[mask]
-                    filtered_C2 = np.array(self.C2)[mask]
+                    filtered_sqm_values = source_values[mask]
+                    filtered_C1 = c1[mask]
+                    filtered_C2 = c2[mask]
 
                     # In IDW, weights are 1 / distance
                     weights = 1.0/(filtered_distances+1e-12)**2
