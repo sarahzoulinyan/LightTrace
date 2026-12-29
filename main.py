@@ -24,6 +24,7 @@ from tkhtmlview import HTMLLabel
 import json
 import random
 from coordinate_io import load_coordinates
+from light_sources import save_sources
 
 
 class App():
@@ -491,37 +492,16 @@ class App():
         self.sqm_value2.append(app.SQM_val)
         self.C1.append(app.C1)
         self.C2.append(app.C2)
+        self.profile.append("original")
         self.marker_list2.append(self.map_widget.set_marker(coords[0], coords[1], text=str(len(self.coor_point2))))
         print(self.coor_point2)
         print(self.sqm_value2)
         print(self.C1)
         print(self.C2)
         print(self.marker_list2)
-        data = {
-            "coor_point2": self.coor_point2,
-            "sqm_value2": self.sqm_value2,
-            "C1": self.C1,
-            "C2": self.C2,
-            # "marker_list2": self.marker_list2
-        }
-
-        fieldnames = ['Latitude', 'Longitude', 'sqm_value2', 'C1', 'C2', 'profile']
         if len(self.coor_point) == 0:
-            with open('maps_files/street_map_last_save.csv', 'w', newline='') as f:
-                writer = csv.writer(f)
-                
-                writer.writerow(fieldnames)
-                
-                for i in range(len(data['coor_point2'])):
-                    row = [
-                        data['coor_point2'][i][0],  # Latitude
-                        data['coor_point2'][i][1],  # Longitude
-                        data['sqm_value2'][i],      # sqm_value2
-                        data['C1'][i],              # C1
-                        data['C2'][i],              # C2
-                        "original"                  # profile
-                    ]
-                    writer.writerow(row)
+            save_sources("maps_files/street_map_last_save.csv", self.coor_point2,
+                         self.sqm_value2, self.C1, self.C2, self.profile)
 
 
     def SI_SQM_values_estimate(self, target_coor):
