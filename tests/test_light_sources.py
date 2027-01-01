@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from light_sources import save_sources, sqm_color
+from light_sources import load_sources, save_sources, sqm_color
 
 
 class PreviewTests(unittest.TestCase):
@@ -14,6 +14,16 @@ class PreviewTests(unittest.TestCase):
 
 
 class LightSourceTests(unittest.TestCase):
+    def test_session_round_trip_and_invalid_row(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "sources.csv")
+            save_sources(path, [(29, -82)], [16.25], [0.03], [0.1], ["custom, 1"])
+            self.assertEqual(load_sources(path), [((29, -82), 16.25, 0.03, 0.1, "custom, 1")])
+            with path.open("a") as saved:
+                saved.write("29,-82,nan,0.03,0.1,original\n")
+            with self.assertRaisesRegex(ValueError, "line 3"):
+                load_sources(path)
+
     def test_failed_save_keeps_previous_session(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "sources.csv")

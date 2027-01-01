@@ -24,7 +24,7 @@ from tkhtmlview import HTMLLabel
 import json
 import random
 from coordinate_io import load_coordinates
-from light_sources import save_sources, sqm_color
+from light_sources import load_sources, save_sources, sqm_color
 
 
 class App():
@@ -113,38 +113,20 @@ class App():
         self.map_widget.set_tile_server("https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga", max_zoom=22)
         self.map_widget.set_address("Florida", marker=False)
         try:
-            with open('maps_files/street_map_last_save.csv', 'r', encoding="utf-8-sig", newline="") as f:
-                reader = csv.DictReader(f)
-                
-                # Initialize lists to store data
-                coor_point2 = []
-                sqm_value2 = []
-                C1 = []
-                C2 = []
-                profile = []
-                
-                # Read data from CSV and store in lists
-                for row in reader:
-                    coor_point2.append((float(row['Latitude']), float(row['Longitude'])))
-                    sqm_value2.append(float(row['sqm_value2']))
-                    C1.append(float(row['C1']))
-                    C2.append(float(row['C2']))
-                    profile.append(row['profile'])
-                
-                # Assign data to class variables
-                self.coor_point2 = coor_point2
-                self.sqm_value2 = sqm_value2
-                self.C1 = C1
-                self.C2 = C2
-                self.profile = profile
-                
-                # Set markers on map
-                for i, coords in enumerate(self.coor_point2):
-                    print(coords)
-                    marker = self.map_widget.set_marker(coords[0], coords[1], text=str(i)+str(profile[i]))
-                    self.marker_list2.append(marker)
+            sources = load_sources("maps_files/street_map_last_save.csv")
         except FileNotFoundError:
-            print("no such file")
+            sources = []
+        except (ValueError, csv.Error) as error:
+            tk.messagebox.showerror("Invalid saved session", str(error), parent=self.win)
+            raise
+        for i, (coords, sqm, c1, c2, profile) in enumerate(sources):
+            self.coor_point2.append(coords)
+            self.sqm_value2.append(sqm)
+            self.C1.append(c1)
+            self.C2.append(c2)
+            self.profile.append(profile)
+            marker = self.map_widget.set_marker(*coords, text=str(i) + profile)
+            self.marker_list2.append(marker)
         coordinates = load_coordinates(
             'maps_files/converted_coordinates (Alachua).txt'
         )
