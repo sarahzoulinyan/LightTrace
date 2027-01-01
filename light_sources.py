@@ -6,6 +6,11 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+def sqm_intensity(value):
+    """Map SQM to the heat map's supported intensity range."""
+    return (22 - min(22, max(16, value))) / 6
+
+
 def sqm_color(value):
     """Keep the preview within the display palette for out-of-range readings."""
     bounded = min(22, max(16, value))

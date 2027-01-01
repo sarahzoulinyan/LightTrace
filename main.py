@@ -1,7 +1,7 @@
 import tkinter as tk
 import numpy as np
 from tkintermapview import TkinterMapView
-from tkinter import simpledialog
+from tkinter import messagebox, simpledialog
 import utm
 from pykrige.ok import OrdinaryKriging
 import matplotlib.pyplot as plt
@@ -24,7 +24,7 @@ from tkhtmlview import HTMLLabel
 import json
 import random
 from coordinate_io import load_coordinates
-from light_sources import load_sources, save_sources, sqm_color
+from light_sources import load_sources, save_sources, sqm_color, sqm_intensity
 
 
 class App():
@@ -117,7 +117,7 @@ class App():
         except FileNotFoundError:
             sources = []
         except (ValueError, csv.Error) as error:
-            tk.messagebox.showerror("Invalid saved session", str(error), parent=self.win)
+            messagebox.showerror("Invalid saved session", str(error), parent=self.win)
             raise
         for i, (coords, sqm, c1, c2, profile) in enumerate(sources):
             self.coor_point2.append(coords)
@@ -400,13 +400,6 @@ class App():
                 
                 return filtered_data
 
-            def normalize_data(data_list, min_value, max_value):
-                normalized_list = []
-                for data in data_list:
-                    normalized_value = 1 - (data[2] - min_value) / (max_value - min_value)
-                    normalized_list.append([data[0], data[1], normalized_value])
-                return normalized_list
-
             def convert_to_js(data_list):
                 js_content = f"var addressPoints = {json.dumps(data_list, indent=4)};"
                 return js_content
@@ -416,10 +409,7 @@ class App():
 
             filtered_data = filter_data(data_list, keep_boundary_values=True)
 
-            min_value = min([data[2] for data in filtered_data])
-            max_value = max([data[2] for data in filtered_data])
-
-            normalized_data = normalize_data(filtered_data, 16, 22)
+            normalized_data = [[lat, lon, sqm_intensity(value)] for lat, lon, value in filtered_data]
 
             js_content = convert_to_js(normalized_data)
 

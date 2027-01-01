@@ -3,10 +3,13 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from light_sources import load_sources, save_sources, sqm_color
+from light_sources import load_sources, save_sources, sqm_color, sqm_intensity
 
 
 class PreviewTests(unittest.TestCase):
+    def test_grid_intensities_are_bounded(self):
+        self.assertEqual([sqm_intensity(v) for v in (12, 16, 19, 22, 26)], [1, 1, 0.5, 0, 0])
+
     def test_color_stays_within_palette(self):
         self.assertEqual(sqm_color(12), "#ff0000")
         self.assertEqual(sqm_color(19), "#b20000")
