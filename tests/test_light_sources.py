@@ -17,6 +17,17 @@ class PreviewTests(unittest.TestCase):
 
 
 class LightSourceTests(unittest.TestCase):
+    def test_rejects_ambiguous_columns_and_extra_cells(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "sources.csv")
+            header = "Latitude,Longitude,sqm_value2,C1,C2,profile"
+            path.write_text(header + ",Latitude\n")
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                load_sources(path)
+            path.write_text(header + "\n29,-82,16,0.03,0.1,original,extra\n")
+            with self.assertRaisesRegex(ValueError, "line 2"):
+                load_sources(path)
+
     def test_session_round_trip_and_invalid_row(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "sources.csv")

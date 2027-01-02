@@ -28,8 +28,12 @@ def load_sources(path):
         reader = csv.DictReader(saved, strict=True)
         if not reader.fieldnames or not set(FIELDS).issubset(reader.fieldnames):
             raise ValueError("Missing light source columns")
+        if len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError("Duplicate light source columns")
         for row in reader:
             try:
+                if None in row:
+                    raise ValueError
                 lat, lon, sqm, c1, c2 = (float(row[key]) for key in FIELDS[:5])
                 if not all(isfinite(v) for v in (lat, lon, sqm, c1, c2)):
                     raise ValueError
