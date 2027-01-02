@@ -57,6 +57,12 @@ def save_sources(path, coordinates, values, c1, c2, profiles):
             writer = csv.writer(saved)
             writer.writerow(FIELDS)
             for (lat, lon), value, first, second, profile in rows:
+                if not all(isfinite(v) for v in (lat, lon, value, first, second)):
+                    raise ValueError("Light source values must be finite")
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180 and first >= 0 and second >= 0):
+                    raise ValueError("Invalid light source coordinates or coefficients")
+                if profile is None:
+                    raise ValueError("Missing light source profile")
                 writer.writerow([lat, lon, value, first, second, profile])
         temporary.replace(path)
     finally:

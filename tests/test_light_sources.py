@@ -17,6 +17,16 @@ class PreviewTests(unittest.TestCase):
 
 
 class LightSourceTests(unittest.TestCase):
+    def test_invalid_export_does_not_replace_a_readable_session(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "sources.csv")
+            save_sources(path, [(29, -82)], [16], [0.03], [0.1], ["original"])
+            before = load_sources(path)
+            for value in (float("nan"), float("inf")):
+                with self.assertRaises(ValueError):
+                    save_sources(path, [(29, -82)], [value], [0.03], [0.1], ["original"])
+                self.assertEqual(load_sources(path), before)
+
     def test_rejects_ambiguous_columns_and_extra_cells(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "sources.csv")
