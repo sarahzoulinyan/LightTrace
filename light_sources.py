@@ -35,16 +35,20 @@ def load_sources(path):
                 if None in row:
                     raise ValueError
                 lat, lon, sqm, c1, c2 = (float(row[key]) for key in FIELDS[:5])
-                if not all(isfinite(v) for v in (lat, lon, sqm, c1, c2)):
-                    raise ValueError
-                if not (-90 <= lat <= 90 and -180 <= lon <= 180 and c1 >= 0 and c2 >= 0):
-                    raise ValueError
-                if row["profile"] is None:
-                    raise ValueError
+                validate_source(lat, lon, sqm, c1, c2, row["profile"])
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Invalid light source on line {reader.line_num}") from exc
             sources.append(((lat, lon), sqm, c1, c2, row["profile"]))
     return sources
+
+
+def validate_source(lat, lon, value, first, second, profile):
+    if not all(isfinite(v) for v in (lat, lon, value, first, second)):
+        raise ValueError("Light source values must be finite")
+    if not (-80 <= lat <= 84 and -180 <= lon <= 180 and first >= 0 and second >= 0):
+        raise ValueError("Invalid UTM coordinates or attenuation coefficients")
+    if profile is None:
+        raise ValueError("Missing light source profile")
 
 
 def save_sources(path, coordinates, values, c1, c2, profiles):
@@ -57,12 +61,7 @@ def save_sources(path, coordinates, values, c1, c2, profiles):
             writer = csv.writer(saved)
             writer.writerow(FIELDS)
             for (lat, lon), value, first, second, profile in rows:
-                if not all(isfinite(v) for v in (lat, lon, value, first, second)):
-                    raise ValueError("Light source values must be finite")
-                if not (-90 <= lat <= 90 and -180 <= lon <= 180 and first >= 0 and second >= 0):
-                    raise ValueError("Invalid light source coordinates or coefficients")
-                if profile is None:
-                    raise ValueError("Missing light source profile")
+                validate_source(lat, lon, value, first, second, profile)
                 writer.writerow([lat, lon, value, first, second, profile])
         temporary.replace(path)
     finally:

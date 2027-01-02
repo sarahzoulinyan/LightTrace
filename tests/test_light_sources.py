@@ -17,6 +17,16 @@ class PreviewTests(unittest.TestCase):
 
 
 class LightSourceTests(unittest.TestCase):
+    def test_rejects_latitudes_outside_utm_coverage(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "sources.csv")
+            for latitude in (-81, 85):
+                with self.assertRaisesRegex(ValueError, "UTM"):
+                    save_sources(path, [(latitude, 0)], [16], [0.03], [0.1], ["original"])
+                path.write_text(f"Latitude,Longitude,sqm_value2,C1,C2,profile\n{latitude},0,16,0,0,test\n")
+                with self.assertRaisesRegex(ValueError, "line 2"):
+                    load_sources(path)
+
     def test_invalid_export_does_not_replace_a_readable_session(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "sources.csv")
