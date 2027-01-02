@@ -13,8 +13,8 @@ def parse_coordinate_lines(lines: Iterable[str]) -> list[tuple[float, float]]:
     coordinates: list[tuple[float, float]] = []
 
     for line_number, raw_line in enumerate(lines, start=1):
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
+        line = raw_line.partition("#")[0].strip()
+        if not line:
             continue
 
         value = line.removesuffix(",").strip()

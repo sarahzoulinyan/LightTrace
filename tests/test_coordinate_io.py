@@ -6,6 +6,11 @@ from coordinate_io import load_coordinates, parse_coordinate_lines
 
 
 class ParseCoordinateLinesTests(unittest.TestCase):
+    def test_inline_comments_keep_coordinate_and_line_number(self):
+        self.assertEqual(parse_coordinate_lines(["(29, -82), # north edge"]), [(29, -82)])
+        with self.assertRaisesRegex(ValueError, "line 2.*numeric"):
+            parse_coordinate_lines(["# header", "29, west # typo"])
+
     def test_parses_parenthesized_and_plain_records(self):
         lines = ["(29.6516, -82.3248),\n", "28.5383, -81.3792\n"]
 
